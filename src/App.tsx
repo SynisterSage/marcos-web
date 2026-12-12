@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { aboutContent, artworks, artworkUrl, imageUrl, loadSanityContent, slugFor, type Artwork } from './artworks'
+import { aboutContent, artworks, artworkUrl, imageUrl, loadSanityContent, sanityProjectsLoaded, slugFor, type Artwork } from './artworks'
 import imageDimensions from './image-dimensions.json'
 import './App.css'
 
@@ -60,7 +60,7 @@ function Home() {
   return <>
     <main id="main">
       <section className="hero-clean" aria-labelledby="hero-title"><h1 id="hero-title">{name}</h1><a className="text-link" href="#selected-work">View selected work</a></section>
-      <section id="selected-work" className="home-work" aria-labelledby="home-work-title"><div className="section-head"><h2 id="home-work-title">Selected work</h2><a className="text-link" href="/work/">View all work</a></div><div className="featured-grid">{(featured.length ? featured : artworks.slice(1, 7)).map(art => <WorkCard key={art.file} art={art}/>)}</div></section>
+      <section id="selected-work" className="home-work" aria-labelledby="home-work-title"><div className="section-head"><h2 id="home-work-title">Selected work</h2><a className="text-link" href="/work/">View all work</a></div><div className="featured-grid">{(sanityProjectsLoaded ? featured : artworks.slice(1, 7)).map(art => <WorkCard key={art.file} art={art}/>)}</div></section>
       <section className="home-about"><h2>About</h2><div><p>{aboutContent?.intro || 'I make paintings, drawings, and collages by hand.'}</p><a className="text-link" href="/about/">Read more</a></div></section>
     </main>
   </>
@@ -116,10 +116,10 @@ function Detail({ art }: { art: Artwork }) {
 }
 
 function About() {
-  const inkDrawing = artworks[1]
+  const inkDrawing = artworks.find(art => art.file === 'Fav Ink1.jpg') || artworks.find(art => art.slug === 'fav-ink1') || artworks[1]
   return <main id="main" className="text-page">
     <h1 className="visually-hidden">About Marcos A. DeJesus</h1>
-    <div className="about-layout"><figure className="about-art">{aboutContent?.imageUrl ? <img src={aboutContent.imageUrl} alt="" loading="eager"/> : <ArtImage art={inkDrawing} eager/>}<figcaption>{inkDrawing.title}, drawing</figcaption></figure><div className="about-copy"><p>{aboutContent?.intro || 'I’m Marcos A. DeJesus, a fine arts student at Monmouth University.'}</p>{aboutContent?.practice?.length ? <PortableText blocks={aboutContent.practice}/> : <p>My work spans painting, drawing, collage, and ceramics.</p>}<a className="text-link" href="/work/">View the work</a></div></div>
+    <div className="about-layout"><figure className="about-art">{aboutContent?.imageUrl ? <img src={aboutContent.imageUrl} alt="" loading="eager"/> : inkDrawing ? <ArtImage art={inkDrawing} eager/> : null}{!aboutContent?.imageUrl && inkDrawing && <figcaption>{inkDrawing.title}, drawing</figcaption>}</figure><div className="about-copy"><p>{aboutContent?.intro || 'I’m Marcos A. DeJesus, a fine arts student at Monmouth University.'}</p>{aboutContent?.practice?.length ? <PortableText blocks={aboutContent.practice}/> : <p>My work spans painting, drawing, collage, and ceramics.</p>}<a className="text-link" href="/work/">View the work</a></div></div>
     <section className="about-activity" aria-labelledby="about-activity-title">
       <h2 id="about-activity-title">A little about my practice</h2>
       <div className="about-activity-copy">{aboutContent?.experience?.length ? <PortableText blocks={aboutContent.experience}/> : <>

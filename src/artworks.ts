@@ -56,6 +56,7 @@ export function imageUrl(artwork: Artwork, width: 480 | 960 | 1600) {
 
 export type AboutContent = { intro?: string; practice?: unknown[]; experience?: unknown[]; imageUrl?: string }
 export let aboutContent: AboutContent | undefined
+export let sanityProjectsLoaded = false
 
 export async function loadSanityContent() {
   const endpoint = 'https://seqsbm4f.api.sanity.io/v2025-01-01/data/query/production'
@@ -71,6 +72,9 @@ export async function loadSanityContent() {
     fetchQuery<Array<Artwork & { slug: string; imageUrl: string; width: number; height: number }>>('*[_type == "project"] | order(order asc) {title, "slug": slug.current, medium, year, materials, dimensions, description, featured, order, "imageUrl": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height}'),
     fetchQuery<AboutContent>('*[_type == "about" && _id == "about-marcos"][0] {intro, practice, experience, "imageUrl": image.asset->url}'),
   ])
-  if (projects?.length) artworks.splice(0, artworks.length, ...projects.map(project => ({...project, file: project.slug})))
+  if (projects) {
+    artworks.splice(0, artworks.length, ...projects.map(project => ({...project, file: project.slug})))
+    sanityProjectsLoaded = true
+  }
   if (about) aboutContent = about
 }
