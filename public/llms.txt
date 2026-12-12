@@ -1,0 +1,14 @@
+# Marcos A. DeJesus
+
+> Fine art portfolio featuring paintings, drawings, and collages by Marcos A. DeJesus, a fine arts student at Monmouth University.
+
+## Portfolio
+- [Home](/): Selected artwork and introduction.
+- [All work](/work/): Browse the complete artwork collection.
+- [Painting](/work/painting/): Paintings.
+- [Drawing](/work/drawing/): Drawings.
+- [Collage](/work/collage/): Collage work.
+- [About](/about/): Artist biography, practice, exhibitions, and projects.
+- [Contact](/contact/): Contact Marcos about the artwork.
+
+Artwork pages are linked from the collection and category pages. Some works use temporary Untitled labels while catalog details are being confirmed.
