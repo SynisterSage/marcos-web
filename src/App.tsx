@@ -29,15 +29,15 @@ function Header({ section = '', menuArtworks = [], menuCategories = false }: { s
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
-      <a className="wordmark" href="/">{name}</a>
-      {section ? menuArtworks.length || menuCategories ? <button className="header-section" type="button" aria-label={`Open ${section} navigation`} onClick={() => { setOpen(true); setShowWorkCategories(true) }}><span className="header-section-full">{section}</span><span className="header-section-initials" aria-hidden="true">M.A.D.</span><i aria-hidden="true"/></button> : <span className="header-section"><span className="header-section-full">{section}</span><span className="header-section-initials" aria-hidden="true">M.A.D.</span></span> : null}
+      <a className="wordmark" href="/" aria-label={name}><span className="wordmark-full">{name}</span><span className="wordmark-short" aria-hidden="true">M.A.D.</span></a>
+      {section ? menuArtworks.length || menuCategories ? <button className="header-section" type="button" aria-label={`Open ${section} navigation`} onClick={() => { setOpen(true); setShowWorkCategories(true) }}><span className="header-section-label">{section}</span><i aria-hidden="true"/></button> : <span className="header-section"><span className="header-section-label">{section}</span></span> : null}
       <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => { if (open && showWorkCategories) { setShowWorkCategories(false) } else { setOpen(!open); setShowWorkCategories(false) } }}>
         <span>{open && showWorkCategories ? 'Back' : 'Menu'}</span>{open && showWorkCategories ? <span className="menu-back-icon" aria-hidden="true">←</span> : <span className={`menu-icon ${open ? 'is-open' : ''}`} aria-hidden="true"><i/><i/></span>}
       </button>
     </header>
     {open && <button className="menu-dismiss" type="button" onClick={() => setOpen(false)} aria-label="Close menu"/>}
     <nav id="site-menu" className={`menu-panel${open ? ' is-open' : ''}`} aria-label="Main navigation" aria-hidden={!open}>
-      <div key={showWorkCategories ? 'nested' : 'main'} className="menu-view">{showWorkCategories ? menuCategories ? <><a tabIndex={open ? 0 : -1} href="/work/">All</a>{filters.filter(item => item !== 'All').map(item => <a key={item} tabIndex={open ? 0 : -1} href={`/work/${item.toLowerCase()}/`}>{item}</a>)}</> : <><a tabIndex={open ? 0 : -1} href="/work/">All work</a>{menuArtworks.map(art => <a key={art.file} tabIndex={open ? 0 : -1} href={artworkUrl(art)}>{art.title}</a>)}</> : <><button className="menu-row" type="button" aria-expanded={showWorkCategories} onClick={() => setShowWorkCategories(true)}>Work</button><a tabIndex={open ? 0 : -1} href="/about/">About</a><a tabIndex={open ? 0 : -1} href="/contact/">Contact</a></>}</div>
+      <div key={showWorkCategories ? 'nested' : 'main'} className="menu-view">{showWorkCategories ? <><a tabIndex={open ? 0 : -1} href="/work/">All</a>{filters.filter(item => item !== 'All').map(item => <a key={item} tabIndex={open ? 0 : -1} href={`/work/${item.toLowerCase()}/`}>{item}</a>)}</> : <><button className="menu-row" type="button" aria-expanded={showWorkCategories} onClick={() => setShowWorkCategories(true)}>Work</button><a tabIndex={open ? 0 : -1} href="/about/">About</a><a tabIndex={open ? 0 : -1} href="/contact/">Contact</a></>}</div>
     </nav>
   </>
 }
@@ -82,7 +82,9 @@ function Entrance({ onFinish }: { onFinish: () => void }) {
     const video = videoRef.current
     if (video) {
       video.muted = true
-      video.src = '/splash-vid.mp4'
+      const mobile = window.matchMedia('(max-width: 650px)').matches
+      video.src = mobile ? '/splash-vid-mobile.mp4' : '/splash-vid.mp4'
+      video.poster = mobile ? '/splash-poster-mobile.jpg' : '/splash-poster.webp'
       void video.play().catch(() => { /* The poster remains visible if autoplay is blocked. */ })
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -100,7 +102,7 @@ function Entrance({ onFinish }: { onFinish: () => void }) {
 
 function Work({ filter = 'All' }: { filter?: Filter }) {
   const list = filter === 'All' ? artworks : artworks.filter(art => art.medium === filter)
-  return <main id="main" className="page-work"><div className="page-heading"><h1>{filter === 'All' ? 'Work' : filter}</h1><p>Painting, drawing, collage, and ceramics.</p></div><nav className="filter-nav" aria-label="Filter work">{filters.map(item => <a key={item} href={item === 'All' ? '/work/' : `/work/${item.toLowerCase()}/`} aria-current={filter === item ? 'page' : undefined}>{item}</a>)}</nav>{list.length ? <div className="work-grid">{list.map(art => <WorkCard key={art.file} art={art}/>)}</div> : <div className="empty-work"><p>New work will appear here when it is photographed.</p></div>}</main>
+  return <main id="main" className="page-work"><div className="page-heading"><h1>Work</h1><p>Painting, drawing, collage, and ceramics.</p></div><nav className="filter-nav" aria-label="Filter work">{filters.map(item => <a key={item} href={item === 'All' ? '/work/' : `/work/${item.toLowerCase()}/`} aria-current={filter === item ? 'page' : undefined}>{item}</a>)}</nav>{list.length ? <div className="work-grid">{list.map(art => <WorkCard key={art.file} art={art}/>)}</div> : <div className="empty-work"><p>New work will appear here when it is photographed.</p></div>}</main>
 }
 
 function Detail({ art }: { art: Artwork }) {
