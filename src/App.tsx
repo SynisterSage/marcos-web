@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { artworks, artworkUrl, imageUrl, slugFor, type Artwork } from './artworks'
+import { aboutContent, artworks, artworkUrl, imageUrl, loadSanityContent, slugFor, type Artwork } from './artworks'
 import imageDimensions from './image-dimensions.json'
 import './App.css'
 
@@ -9,7 +9,9 @@ const filters = ['All', 'Painting', 'Drawing', 'Collage', 'Ceramics'] as const
 type Filter = typeof filters[number]
 
 function ArtImage({ art, className = '', eager = false, sizes = '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 60vw' }: { art: Artwork; className?: string; eager?: boolean; sizes?: string }) {
-  const { width, height } = imageDimensions[art.file as keyof typeof imageDimensions]
+  const dimensions = imageDimensions[art.file as keyof typeof imageDimensions]
+  const width = art.width || dimensions?.width
+  const height = art.height || dimensions?.height
   return <img className={className} src={imageUrl(art, 960)} srcSet={`${imageUrl(art, 480)} 480w, ${imageUrl(art, 960)} 960w, ${imageUrl(art, 1600)} 1600w`} sizes={sizes} width={width} height={height} alt={art.description} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
 }
 
@@ -54,11 +56,12 @@ function WorkCard({ art }: { art: Artwork }) {
 }
 
 function Home() {
+  const featured = artworks.filter(art => art.featured).slice(0, 6)
   return <>
     <main id="main">
       <section className="hero-clean" aria-labelledby="hero-title"><h1 id="hero-title">{name}</h1><a className="text-link" href="#selected-work">View selected work</a></section>
-      <section id="selected-work" className="home-work" aria-labelledby="home-work-title"><div className="section-head"><h2 id="home-work-title">Selected work</h2><a className="text-link" href="/work/">View all work</a></div><div className="featured-grid">{artworks.slice(1, 7).map(art => <WorkCard key={art.file} art={art}/>)}</div></section>
-      <section className="home-about"><h2>About</h2><div><p>I make paintings, drawings, and collages by hand.</p><a className="text-link" href="/about/">Read more</a></div></section>
+      <section id="selected-work" className="home-work" aria-labelledby="home-work-title"><div className="section-head"><h2 id="home-work-title">Selected work</h2><a className="text-link" href="/work/">View all work</a></div><div className="featured-grid">{(featured.length ? featured : artworks.slice(1, 7)).map(art => <WorkCard key={art.file} art={art}/>)}</div></section>
+      <section className="home-about"><h2>About</h2><div><p>{aboutContent?.intro || 'I make paintings, drawings, and collages by hand.'}</p><a className="text-link" href="/about/">Read more</a></div></section>
     </main>
   </>
 }
@@ -109,22 +112,34 @@ function Detail({ art }: { art: Artwork }) {
   const index = artworks.indexOf(art)
   const previous = artworks[(index - 1 + artworks.length) % artworks.length]
   const next = artworks[(index + 1) % artworks.length]
-  return <main id="main" className="detail-page"><h1 className="detail-title">{art.title}</h1><div className="detail-image"><a className="detail-arrow detail-previous" href={artworkUrl(previous)} aria-label={`Previous artwork: ${previous.title}`}>‹</a><ArtImage art={art} eager sizes="100vw"/><a className="detail-arrow detail-next" href={artworkUrl(next)} aria-label={`Next artwork: ${next.title}`}>›</a></div><dl className="detail-meta">{(art.materials || art.medium) && <div><dt>Medium</dt><dd>{art.materials || art.medium}</dd></div>}{art.year && <div><dt>Year</dt><dd>{art.year}</dd></div>}</dl></main>
+  return <main id="main" className="detail-page"><h1 className="detail-title">{art.title}</h1><div className="detail-image"><a className="detail-arrow detail-previous" href={artworkUrl(previous)} aria-label={`Previous artwork: ${previous.title}`}>‹</a><ArtImage art={art} eager sizes="100vw"/><a className="detail-arrow detail-next" href={artworkUrl(next)} aria-label={`Next artwork: ${next.title}`}>›</a></div><dl className="detail-meta">{(art.materials || art.medium) && <div><dt>Medium</dt><dd>{art.materials || art.medium}</dd></div>}{art.dimensions && <div><dt>Dimensions</dt><dd>{art.dimensions}</dd></div>}{art.year && <div><dt>Year</dt><dd>{art.year}</dd></div>}</dl></main>
 }
 
 function About() {
   const inkDrawing = artworks[1]
   return <main id="main" className="text-page">
     <h1 className="visually-hidden">About Marcos A. DeJesus</h1>
-    <div className="about-layout"><figure className="about-art"><ArtImage art={inkDrawing} eager/><figcaption>{inkDrawing.title}, drawing</figcaption></figure><div className="about-copy"><p>I’m Marcos A. DeJesus, a fine arts student at Monmouth University.</p><p>My work spans painting, drawing, collage, and ceramics.</p><a className="text-link" href="/work/">View the work</a></div></div>
+    <div className="about-layout"><figure className="about-art">{aboutContent?.imageUrl ? <img src={aboutContent.imageUrl} alt="" loading="eager"/> : <ArtImage art={inkDrawing} eager/>}<figcaption>{inkDrawing.title}, drawing</figcaption></figure><div className="about-copy"><p>{aboutContent?.intro || 'I’m Marcos A. DeJesus, a fine arts student at Monmouth University.'}</p>{aboutContent?.practice?.length ? <PortableText blocks={aboutContent.practice}/> : <p>My work spans painting, drawing, collage, and ceramics.</p>}<a className="text-link" href="/work/">View the work</a></div></div>
     <section className="about-activity" aria-labelledby="about-activity-title">
       <h2 id="about-activity-title">A little about my practice</h2>
-      <div className="about-activity-copy">
+      <div className="about-activity-copy">{aboutContent?.experience?.length ? <PortableText blocks={aboutContent.experience}/> : <>
         <p>I’m drawn to making things by hand and seeing where an image or material can lead. At Monmouth, that curiosity has taken me from painting and drawing into collaborative projects, including a study of <a href="https://www.monmouth.edu/uci/2025/04/28/sculptures-of-natural-reef-shapes-to-be-tested-for-oyster-recruitment/" target="_blank" rel="noopener noreferrer">reef-inspired sculptures</a> created with the Art and Design department and Urban Coast Institute.</p>
         <p>Sharing the work with people matters to me. I’ve shown work in <a href="https://review.monmouth.edu/vol-68/" target="_blank" rel="noopener noreferrer">The Monmouth Review</a> and <a href="https://review.monmouth.edu/vol-69/" target="_blank" rel="noopener noreferrer">its 2026 issue</a>, and was selected for <a href="https://artstoheartsproject.com/ath-new-release-big-book-of-painters-2026/" target="_blank" rel="noopener noreferrer">The Big Book of Painters 2026</a>. I’m grateful to have received Monmouth University’s <a href="https://www.monmouth.edu/commencement/scholarship-recipients/" target="_blank" rel="noopener noreferrer">Nicholas Aristovulos Memorial Scholarship</a>. I also bring my work to community events, including <a href="https://snug-harbor.org/event/holiday-hop-2026/" target="_blank" rel="noopener noreferrer">Holiday Hop</a>, <a href="https://culturearoundthecorner.org/saturday-october-3-2026/" target="_blank" rel="noopener noreferrer">Culture Around the Corner</a>, and <a href="https://rahwayishappening.com/artsfest" target="_blank" rel="noopener noreferrer">Rahway ArtsFest</a>.</p>
-      </div>
+      </>}</div>
     </section>
   </main>
+}
+
+function PortableText({ blocks }: { blocks: unknown[] }) {
+  return <>{blocks.map((item, index) => {
+    if (!item || typeof item !== 'object') return null
+    const block = item as { _type?: string; children?: Array<{ text?: string; marks?: string[] }>; markDefs?: Array<{ _key?: string; href?: string }> }
+    if (block._type !== 'block' || !block.children) return null
+    return <p key={index}>{block.children.map((span, childIndex) => {
+      const linkMark = span.marks?.map(mark => block.markDefs?.find(def => def._key === mark)).find(Boolean)
+      return linkMark?.href ? <a key={childIndex} href={linkMark.href}>{span.text}</a> : <span key={childIndex}>{span.text}</span>
+    })}</p>
+  })}</>
 }
 
 function Contact() {
@@ -134,6 +149,8 @@ function Contact() {
 export function App({ path = '/' }: { path?: string }) {
   const normalized = path.replace(/\/+$/, '') || '/'
   const [showEntrance, setShowEntrance] = useState(true)
+  const [, setContentLoaded] = useState(false)
+  useEffect(() => { void loadSanityContent().finally(() => setContentLoaded(true)) }, [])
   useEffect(() => {
     if (normalized !== '/') {
       try { sessionStorage.setItem('marcos-portfolio-entered', '1') } catch { /* Storage can be disabled. */ }
