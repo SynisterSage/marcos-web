@@ -95,7 +95,6 @@ function Entrance({ onFinish }: { onFinish: () => void }) {
   return <div className={`entry-screen${leaving ? ' is-leaving' : ''}`} onWheel={event => { if (event.deltaY > 0) enter() }} onTouchStart={event => { touchStart.current = event.touches[0].clientY }} onTouchEnd={event => { if (touchStart.current - event.changedTouches[0].clientY > 25) enter() }} onTransitionEnd={event => { if (leaving && event.target === event.currentTarget && event.propertyName === 'transform') onFinish() }}>
     <video ref={videoRef} className="entry-art" autoPlay muted playsInline loop preload="none" poster="/splash-poster.webp" aria-hidden="true"/>
     <div className="entry-content"><div className="entry-title">{name}</div><button type="button" onClick={enter}>Enter portfolio <span aria-hidden="true">→</span></button></div>
-    <span className="entry-scroll-cue" aria-hidden="true">Scroll to enter ↓</span>
   </div>
 }
 
