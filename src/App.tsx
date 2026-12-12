@@ -30,7 +30,7 @@ function Header({ section = '', menuArtworks = [], menuCategories = false }: { s
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <a className="wordmark" href="/">{name}</a>
-      {section ? menuArtworks.length || menuCategories ? <button className="header-section" type="button" aria-label={`Open ${section} navigation`} onClick={() => { setOpen(true); setShowWorkCategories(true) }}>{section}<i aria-hidden="true"/></button> : <span className="header-section">{section}</span> : null}
+      {section ? menuArtworks.length || menuCategories ? <button className="header-section" type="button" aria-label={`Open ${section} navigation`} onClick={() => { setOpen(true); setShowWorkCategories(true) }}><span className="header-section-full">{section}</span><span className="header-section-initials" aria-hidden="true">M.A.D.</span><i aria-hidden="true"/></button> : <span className="header-section"><span className="header-section-full">{section}</span><span className="header-section-initials" aria-hidden="true">M.A.D.</span></span> : null}
       <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => { if (open && showWorkCategories) { setShowWorkCategories(false) } else { setOpen(!open); setShowWorkCategories(false) } }}>
         <span>{open && showWorkCategories ? 'Back' : 'Menu'}</span>{open && showWorkCategories ? <span className="menu-back-icon" aria-hidden="true">←</span> : <span className={`menu-icon ${open ? 'is-open' : ''}`} aria-hidden="true"><i/><i/></span>}
       </button>
