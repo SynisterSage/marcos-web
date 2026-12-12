@@ -150,7 +150,12 @@ export function App({ path = '/' }: { path?: string }) {
   const normalized = path.replace(/\/+$/, '') || '/'
   const [showEntrance, setShowEntrance] = useState(true)
   const [, setContentLoaded] = useState(false)
-  useEffect(() => { void loadSanityContent().finally(() => setContentLoaded(true)) }, [])
+  useEffect(() => {
+    void loadSanityContent().finally(() => {
+      document.documentElement.classList.remove('sanity-loading')
+      setContentLoaded(true)
+    })
+  }, [])
   useEffect(() => {
     if (normalized !== '/') {
       try { sessionStorage.setItem('marcos-portfolio-entered', '1') } catch { /* Storage can be disabled. */ }
