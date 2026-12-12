@@ -1,122 +1,182 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { artworks, artworkUrl, imageUrl, slugFor, type Artwork } from './artworks'
+import imageDimensions from './image-dimensions.json'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const name = 'Marcos A. DeJesus'
+const filters = ['All', 'Painting', 'Drawing', 'Collage', 'Ceramics'] as const
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+type Filter = typeof filters[number]
 
-      <div className="ticks"></div>
+function ArtImage({ art, className = '', eager = false, sizes = '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 60vw' }: { art: Artwork; className?: string; eager?: boolean; sizes?: string }) {
+  const { width, height } = imageDimensions[art.file as keyof typeof imageDimensions]
+  return <img className={className} src={imageUrl(art, 960)} srcSet={`${imageUrl(art, 480)} 480w, ${imageUrl(art, 960)} 960w, ${imageUrl(art, 1600)} 1600w`} sizes={sizes} width={width} height={height} alt={art.description} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
+}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+function Header({ section = '', menuArtworks = [], menuCategories = false }: { section?: string; menuArtworks?: Artwork[]; menuCategories?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const [showWorkCategories, setShowWorkCategories] = useState(false)
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    return () => document.body.classList.remove('menu-open')
+  }, [open])
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="site-header">
+      <a className="wordmark" href="/">{name}</a>
+      {section ? menuArtworks.length || menuCategories ? <button className="header-section" type="button" aria-label={`Open ${section} navigation`} onClick={() => { setOpen(true); setShowWorkCategories(true) }}>{section}<i aria-hidden="true"/></button> : <span className="header-section">{section}</span> : null}
+      <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => { if (open && showWorkCategories) { setShowWorkCategories(false) } else { setOpen(!open); setShowWorkCategories(false) } }}>
+        <span>{open && showWorkCategories ? 'Back' : 'Menu'}</span>{open && showWorkCategories ? <span className="menu-back-icon" aria-hidden="true">←</span> : <span className={`menu-icon ${open ? 'is-open' : ''}`} aria-hidden="true"><i/><i/></span>}
+      </button>
+    </header>
+    {open && <button className="menu-dismiss" type="button" onClick={() => setOpen(false)} aria-label="Close menu"/>}
+    <nav id="site-menu" className={`menu-panel${open ? ' is-open' : ''}`} aria-label="Main navigation" aria-hidden={!open}>
+      <div key={showWorkCategories ? 'nested' : 'main'} className="menu-view">{showWorkCategories ? menuCategories ? <><a tabIndex={open ? 0 : -1} href="/work/">All</a>{filters.filter(item => item !== 'All').map(item => <a key={item} tabIndex={open ? 0 : -1} href={`/work/${item.toLowerCase()}/`}>{item}</a>)}</> : <><a tabIndex={open ? 0 : -1} href="/work/">All work</a>{menuArtworks.map(art => <a key={art.file} tabIndex={open ? 0 : -1} href={artworkUrl(art)}>{art.title}</a>)}</> : <><button className="menu-row" type="button" aria-expanded={showWorkCategories} onClick={() => setShowWorkCategories(true)}>Work</button><a tabIndex={open ? 0 : -1} href="/about/">About</a><a tabIndex={open ? 0 : -1} href="/contact/">Contact</a></>}</div>
+    </nav>
+  </>
+}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function Footer() {
+  return <footer className="site-footer"><div className="footer-credit"><span>© 2026 {name}</span><a className="site-credit" href="https://lexferguson.work" target="_blank" rel="noopener noreferrer">Site by Lex</a></div><a className="footer-contact" href="/contact/">Contact</a></footer>
+}
+
+function WorkCard({ art }: { art: Artwork }) {
+  return <a className="work-card" href={artworkUrl(art)}>
+    <div className="work-card-image"><ArtImage art={art}/></div>
+    <div className="work-card-caption"><span>{art.title}</span><span>{art.medium}{art.year ? `, ${art.year}` : ''}</span></div>
+  </a>
+}
+
+function Home() {
+  return <>
+    <main id="main">
+      <section className="hero-clean" aria-labelledby="hero-title"><h1 id="hero-title">{name}</h1><a className="text-link" href="#selected-work">View selected work</a></section>
+      <section id="selected-work" className="home-work" aria-labelledby="home-work-title"><div className="section-head"><h2 id="home-work-title">Selected work</h2><a className="text-link" href="/work/">View all work</a></div><div className="featured-grid">{artworks.slice(1, 7).map(art => <WorkCard key={art.file} art={art}/>)}</div></section>
+      <section className="home-about"><h2>About</h2><div><p>I make paintings, drawings, and collages by hand.</p><a className="text-link" href="/about/">Read more</a></div></section>
+    </main>
+  </>
+}
+
+function Entrance({ onFinish }: { onFinish: () => void }) {
+  const [leaving, setLeaving] = useState(false)
+  const entering = useRef(false)
+  const touchStart = useRef(0)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const enter = useCallback(() => {
+    if (entering.current) return
+    entering.current = true
+    try { sessionStorage.setItem('marcos-portfolio-entered', '1') } catch { /* Storage can be disabled. */ }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) onFinish()
+    else setLeaving(true)
+  }, [onFinish])
+
+  useEffect(() => {
+    if (document.documentElement.classList.contains('portfolio-entered')) return
+    document.body.classList.add('entry-active')
+    const video = videoRef.current
+    if (video) {
+      video.muted = true
+      video.src = '/splash-vid.mp4'
+      void video.play().catch(() => { /* The poster remains visible if autoplay is blocked. */ })
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); enter() }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => { document.body.classList.remove('entry-active'); window.removeEventListener('keydown', onKeyDown) }
+  }, [enter])
+
+  return <div className={`entry-screen${leaving ? ' is-leaving' : ''}`} onWheel={event => { if (event.deltaY > 0) enter() }} onTouchStart={event => { touchStart.current = event.touches[0].clientY }} onTouchEnd={event => { if (touchStart.current - event.changedTouches[0].clientY > 25) enter() }} onTransitionEnd={event => { if (leaving && event.target === event.currentTarget && event.propertyName === 'transform') onFinish() }}>
+    <video ref={videoRef} className="entry-art" autoPlay muted playsInline loop preload="none" poster="/splash-poster.webp" aria-hidden="true"/>
+    <div className="entry-content"><div className="entry-title">{name}</div><button type="button" onClick={enter}>Enter portfolio <span aria-hidden="true">→</span></button></div>
+    <span className="entry-scroll-cue" aria-hidden="true">Scroll to enter ↓</span>
+  </div>
+}
+
+function Work({ filter = 'All' }: { filter?: Filter }) {
+  const list = filter === 'All' ? artworks : artworks.filter(art => art.medium === filter)
+  return <main id="main" className="page-work"><div className="page-heading"><h1>{filter === 'All' ? 'Work' : filter}</h1><p>Painting, drawing, collage, and ceramics.</p></div><nav className="filter-nav" aria-label="Filter work">{filters.map(item => <a key={item} href={item === 'All' ? '/work/' : `/work/${item.toLowerCase()}/`} aria-current={filter === item ? 'page' : undefined}>{item}</a>)}</nav>{list.length ? <div className="work-grid">{list.map(art => <WorkCard key={art.file} art={art}/>)}</div> : <div className="empty-work"><p>New work will appear here when it is photographed.</p></div>}</main>
+}
+
+function Detail({ art }: { art: Artwork }) {
+  const index = artworks.indexOf(art)
+  const previous = artworks[(index - 1 + artworks.length) % artworks.length]
+  const next = artworks[(index + 1) % artworks.length]
+  return <main id="main" className="detail-page"><h1 className="detail-title">{art.title}</h1><div className="detail-image"><a className="detail-arrow detail-previous" href={artworkUrl(previous)} aria-label={`Previous artwork: ${previous.title}`}>‹</a><ArtImage art={art} eager sizes="100vw"/><a className="detail-arrow detail-next" href={artworkUrl(next)} aria-label={`Next artwork: ${next.title}`}>›</a></div><dl className="detail-meta">{(art.materials || art.medium) && <div><dt>Medium</dt><dd>{art.materials || art.medium}</dd></div>}{art.year && <div><dt>Year</dt><dd>{art.year}</dd></div>}</dl></main>
+}
+
+function About() {
+  const inkDrawing = artworks[1]
+  return <main id="main" className="text-page">
+    <h1 className="visually-hidden">About Marcos A. DeJesus</h1>
+    <div className="about-layout"><figure className="about-art"><ArtImage art={inkDrawing} eager/><figcaption>{inkDrawing.title}, drawing</figcaption></figure><div className="about-copy"><p>I’m Marcos A. DeJesus, a fine arts student at Monmouth University.</p><p>My work spans painting, drawing, collage, and ceramics.</p><a className="text-link" href="/work/">View the work</a></div></div>
+    <section className="about-activity" aria-labelledby="about-activity-title">
+      <h2 id="about-activity-title">A little about my practice</h2>
+      <div className="about-activity-copy">
+        <p>I’m drawn to making things by hand and seeing where an image or material can lead. At Monmouth, that curiosity has taken me from painting and drawing into collaborative projects, including a study of <a href="https://www.monmouth.edu/uci/2025/04/28/sculptures-of-natural-reef-shapes-to-be-tested-for-oyster-recruitment/" target="_blank" rel="noopener noreferrer">reef-inspired sculptures</a> created with the Art and Design department and Urban Coast Institute.</p>
+        <p>Sharing the work with people matters to me. I’ve shown work in <a href="https://review.monmouth.edu/vol-68/" target="_blank" rel="noopener noreferrer">The Monmouth Review</a> and <a href="https://review.monmouth.edu/vol-69/" target="_blank" rel="noopener noreferrer">its 2026 issue</a>, and was selected for <a href="https://artstoheartsproject.com/ath-new-release-big-book-of-painters-2026/" target="_blank" rel="noopener noreferrer">The Big Book of Painters 2026</a>. I’m grateful to have received Monmouth University’s <a href="https://www.monmouth.edu/commencement/scholarship-recipients/" target="_blank" rel="noopener noreferrer">Nicholas Aristovulos Memorial Scholarship</a>. I also bring my work to community events, including <a href="https://snug-harbor.org/event/holiday-hop-2026/" target="_blank" rel="noopener noreferrer">Holiday Hop</a>, <a href="https://culturearoundthecorner.org/saturday-october-3-2026/" target="_blank" rel="noopener noreferrer">Culture Around the Corner</a>, and <a href="https://rahwayishappening.com/artsfest" target="_blank" rel="noopener noreferrer">Rahway ArtsFest</a>.</p>
+      </div>
+    </section>
+  </main>
+}
+
+function Contact() {
+  return <main id="main" className="text-page contact-page"><h1 className="visually-hidden">Contact Marcos A. DeJesus</h1><div className="contact-layout"><p>For inquiries about my work:</p><a className="contact-email" href="mailto:magicmarcos18@gmail.com">magicmarcos18@gmail.com</a><a className="text-link" href="https://www.instagram.com/magicmarcos.art/" target="_blank" rel="noopener noreferrer">Instagram @magicmarcos.art</a></div></main>
+}
+
+export function App({ path = '/' }: { path?: string }) {
+  const normalized = path.replace(/\/+$/, '') || '/'
+  const [showEntrance, setShowEntrance] = useState(true)
+  useEffect(() => {
+    if (normalized !== '/') {
+      try { sessionStorage.setItem('marcos-portfolio-entered', '1') } catch { /* Storage can be disabled. */ }
+      document.documentElement.classList.add('portfolio-entered')
+    }
+    if (!document.documentElement.classList.contains('portfolio-entered')) return
+    const frame = requestAnimationFrame(() => setShowEntrance(false))
+    return () => cancelAnimationFrame(frame)
+  }, [normalized])
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.remove('scroll-reveal-pending')
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })
+    const targets = document.querySelectorAll('#main .work-card, #main .home-about')
+    targets.forEach(target => {
+      if (target.getBoundingClientRect().top < window.innerHeight) return
+      target.classList.add('scroll-reveal', 'scroll-reveal-pending')
+      observer.observe(target)
+    })
+    return () => { observer.disconnect(); targets.forEach(target => target.classList.remove('scroll-reveal', 'scroll-reveal-pending')) }
+  }, [normalized])
+  let page
+  if (normalized === '/') page = <Home/>
+  else if (normalized === '/work') page = <Work/>
+  else if (normalized === '/about') page = <About/>
+  else if (normalized === '/contact') page = <Contact/>
+  else if (normalized.startsWith('/work/')) {
+    const segment = normalized.split('/')[2]
+    const filter = filters.find(f => f.toLowerCase() === segment)
+    const art = artworks.find(item => slugFor(item) === segment)
+    page = filter ? <Work filter={filter}/> : art ? <Detail art={art}/> : <main id="main" className="text-page"><h1>Page not found</h1><a href="/work/">View work</a></main>
+  } else page = <main id="main" className="text-page"><h1>Page not found</h1><a href="/">Home</a></main>
+  const currentArtwork = normalized.startsWith('/work/') ? artworks.find(item => slugFor(item) === normalized.split('/')[2]) : undefined
+  const workSegment = normalized.split('/')[2]
+  const activeFilter = filters.find(filter => filter.toLowerCase() === workSegment)
+  const section = currentArtwork?.title ?? (activeFilter && activeFilter !== 'All' ? activeFilter : normalized.startsWith('/work/') ? 'Work' : normalized === '/about' ? 'About' : normalized === '/contact' ? 'Contact' : '')
+  const workPage = normalized === '/work' || normalized.startsWith('/work/')
+  const sectionArtworks = !workPage ? [] : currentArtwork ? artworks.filter(art => art.medium === currentArtwork.medium) : activeFilter && activeFilter !== 'All' ? artworks.filter(art => art.medium === activeFilter) : artworks
+  return <><Header section={section} menuArtworks={sectionArtworks} menuCategories={Boolean(workPage || currentArtwork)}/><div key={normalized} className="page-transition">{page}{currentArtwork || normalized === '/contact' ? null : <Footer/>}</div>{normalized === '/' && showEntrance && <Entrance onFinish={() => { document.documentElement.classList.add('portfolio-entered'); setShowEntrance(false) }}/>}</>
 }
 
 export default App

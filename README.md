@@ -1,32 +1,15 @@
-# React + TypeScript + Vite
+# Marcos A. DeJesus
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Fine art portfolio built with Vite, React, and TypeScript for deployment on Vercel.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `npm install`
+- `npm run dev`
+- `npm run images` regenerates responsive WebP images from originals in `projects/`.
+- `npm run build` creates the client bundle and pre-rendered HTML for every artwork route in `dist/`.
+- `npm run preview` serves the built site.
 
-## React Compiler
+Original photographs live in `projects/` and are not shipped. Web variants live in `public/art/`. See `ARTWORK_INVENTORY.md` for confirmed versus pending metadata and `DESIGN.md` for the visual system.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The complete artist bio, ceramic images, artwork dates, and domain-dependent SEO fields require confirmation before launch. Contact uses the email and Instagram handle supplied by Lex.

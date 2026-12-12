@@ -1,6 +1,6 @@
 # Marcos A. DeJesus — artwork inventory
 
-Working curation, 11 December 2026. Marcos wants every supplied work represented. The 29 files in `public/projects` appear to show 28 distinct works because two files depict “Soften Your Grip and Let Go.” This is not a published catalogue. Keep source files untouched until Marcos confirms artwork information.
+Working curation, 11 December 2026. Marcos wants every supplied work represented. The 29 files in `projects` appear to show 28 distinct works because two files depict “Soften Your Grip and Let Go.” This is not a published catalogue. Keep source files untouched until Marcos confirms artwork information.
 
 ## Proposed opening sequence
 
